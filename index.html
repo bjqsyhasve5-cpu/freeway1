@@ -2198,6 +2198,24 @@
   @media (max-height: 520px) and (orientation: landscape) {
     #ticket-popup { top: 48px; padding: 6px 12px; }
   }
+
+  /* Portrait: align top speed cluster & route banner cleanly flush-left (remove leftover 54px offset!) */
+  @media (max-width: 760px) and (orientation: portrait) {
+    .hud-top {
+      padding-left: max(8px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(8px, env(safe-area-inset-right, 0px)) !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    .hud-top .route-banner {
+      justify-content: flex-start !important;
+      padding-left: 8px !important;
+      padding-right: 10px !important;
+    }
+    #toast {
+      top: 98px !important;
+    }
+  }
 </style>
 </head>
 <body>
