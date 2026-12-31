@@ -2119,6 +2119,85 @@
   }
   #btn-postcard-dl { background: #0284c7; color: #fff; }
   #btn-postcard-close { background: rgba(51, 65, 85, 0.9); color: #e2e8f0; }
+
+  /* Guarantee special-event & speeding toast is always readable above the HUD */
+  #toast {
+    z-index: 900 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    line-height: 1.35 !important;
+    max-width: min(92vw, 460px) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+  }
+  @media (max-width: 760px) and (orientation: portrait) {
+    #toast {
+      position: fixed !important;
+      top: 90px !important;
+      left: 50% !important;
+      transform: translate(-50%, -6px) !important;
+      font-size: 11.5px !important;
+      padding: 6px 12px !important;
+    }
+    #toast.show {
+      transform: translate(-50%, 0) !important;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #toast {
+      position: fixed !important;
+      top: 48px !important;
+      left: 50% !important;
+      transform: translate(-50%, -6px) !important;
+      font-size: 11.5px !important;
+      padding: 5px 12px !important;
+    }
+    #toast.show {
+      transform: translate(-50%, 0) !important;
+    }
+  }
+
+  /* Unmistakable Red Speeding Ticket Card Popup (virtual entertainment only) */
+  #ticket-popup {
+    position: fixed;
+    top: 86px;
+    left: 50%;
+    transform: translate(-50%, -18px) scale(0.95);
+    z-index: 990;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    color: #7f1d1d;
+    border: 2px solid #dc2626;
+    border-radius: 12px;
+    padding: 9px 14px;
+    min-width: 240px;
+    max-width: min(90vw, 340px);
+    box-shadow: 0 12px 32px rgba(127, 29, 29, 0.45);
+    text-align: center;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #ticket-popup.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  #ticket-popup .tk-head {
+    font-weight: 900;
+    font-size: 13px;
+    color: #b91c1c;
+    border-bottom: 1px dashed rgba(185, 28, 28, 0.45);
+    padding-bottom: 3px;
+    margin-bottom: 4px;
+  }
+  #ticket-popup .tk-amt {
+    font-weight: 900;
+    font-size: 16px;
+    color: #991b1b;
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #ticket-popup { top: 48px; padding: 6px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -2219,6 +2298,7 @@
           <div id="pp-daily-list"></div>
         </div>
         <div class="pp-sticker-row" id="pp-stickers">🎁 限定貼紙：0/7</div>
+        <div class="pp-sticker-row" id="pp-fines" style="color:#fca5a5;border-color:rgba(248,113,113,0.32);background:rgba(127,29,29,0.28);">🧾 罰單：0 張（$0）</div>
         <div class="passport-foot">
           <span id="pp-eats">享用 0 次</span>
           <button type="button" class="pp-reset-btn" id="pp-reset">重設紀錄</button>
@@ -2355,6 +2435,7 @@
     </div>
   </div>
 </div>
+<div id="ticket-popup" role="status" aria-live="polite"></div>
 <script>
 (function () {
   "use strict";
@@ -2383,7 +2464,11 @@
     { id: "lofi",  short: "98.1",     name: "FM 98.1 Lo-Fi",    sub: "兜風電鋼琴 · 內建無版權" },
     { id: "city",  short: "102.7",    name: "FM 102.7 CityPop", sub: "夜行合成器 · 內建無版權" },
     { id: "synth", short: "106.5",    name: "FM 106.5 Synth",   sub: "夜間公路氛圍 · 內建無版權" },
-    { id: "rain",  short: "88.9",     name: "FM 88.9 雨聲",     sub: "車窗白噪音 · 內建無版權" },
+    { id: "rain",     short: "88.9",  name: "FM 88.9 雨聲",     sub: "車窗白噪音 · 內建無版權" },
+    { id: "jazz",     short: "94.3",  name: "FM 94.3 爵士",     sub: "深夜行走低音 · 內建無版權" },
+    { id: "acoustic", short: "96.7",  name: "FM 96.7 民謠",     sub: "晴日木吉他撥弦 · 內建無版權" },
+    { id: "bossa",    short: "91.5",  name: "FM 91.5 波薩",     sub: "公路咖啡 Bossa · 內建無版權" },
+    { id: "arcade",   short: "104.1", name: "FM 104.1 電玩",    sub: "復古 8-Bit 衝刺 · 內建無版權" },
   ];
 
   const CarRadio = {
@@ -2597,6 +2682,91 @@
         };
         tick();
         this.timer = setInterval(tick, 310);
+      } else if (st.id === "jazz") {
+        // Velvety midnight jazz (Dm7 - G7 - Cmaj7 - A7) with walking bass & brushed ride
+        const chords = [
+          [293.66, 349.23, 440.00, 523.25], // Dm7
+          [246.94, 293.66, 349.23, 493.88], // G7
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 277.18, 329.63, 392.00], // A7
+        ];
+        const walk = [
+          [73.42, 87.31, 98.00, 110.00],
+          [98.00, 110.00, 123.47, 82.41],
+          [65.41, 82.41, 98.00, 110.00],
+          [110.00, 103.83, 98.00, 82.41],
+        ];
+        const tick = () => {
+          const bar = Math.floor(this.step / 8) % 4;
+          const s = this.step % 8;
+          if (s % 2 === 0) this.playTone(walk[bar][s / 2], 0.48, "triangle", 0.12, 0, 480);
+          if (s === 0 || s === 3 || s === 6) {
+            chords[bar].forEach((n, i) => this.playTone(n, 0.55, "sine", 0.036, i * 0.02, 1200));
+          }
+          if (s === 0 || s === 2 || s === 4 || s === 6) this.playNoiseBurst(0.055, 0.018, 5600);
+          if (s === 5) this.playNoiseBurst(0.03, 0.014, 6400);
+          this.step++;
+        };
+        tick();
+        this.timer = setInterval(tick, 280);
+      } else if (st.id === "acoustic") {
+        // Sunny freeway fingerpicked acoustic guitar (G - D - Em - C)
+        const chords = [
+          [196.00, 246.94, 293.66, 392.00],
+          [146.83, 220.00, 293.66, 369.99],
+          [164.81, 196.00, 246.94, 329.63],
+          [130.81, 196.00, 261.63, 329.63],
+        ];
+        const pat = [0, 2, 1, 3, 2, 1, 3, 2];
+        const tick = () => {
+          const bar = Math.floor(this.step / 8) % 4;
+          const s = this.step % 8;
+          const ch = chords[bar];
+          this.playTone(ch[pat[s]], 0.52, "triangle", s === 0 ? 0.095 : 0.06, 0, 1750);
+          if (s === 0) this.playTone(ch[0] * 0.5, 1.4, "sine", 0.09, 0, 460);
+          this.step++;
+        };
+        tick();
+        this.timer = setInterval(tick, 260);
+      } else if (st.id === "bossa") {
+        // Relaxed cafe Bossa Nova clave groove (Fmaj7 - G6 - Em7 - Am7)
+        const chords = [
+          [174.61, 220.00, 261.63, 329.63],
+          [196.00, 246.94, 293.66, 329.63],
+          [164.81, 196.00, 246.94, 293.66],
+          [220.00, 261.63, 329.63, 392.00],
+        ];
+        const bass = [87.31, 98.00, 82.41, 110.00];
+        const clave = [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0];
+        const tick = () => {
+          const bar = Math.floor(this.step / 16) % 4;
+          const s = this.step % 16;
+          if (clave[s]) {
+            chords[bar].forEach((n, i) => this.playTone(n, 0.36, "triangle", 0.042, i * 0.015, 1300));
+            this.playNoiseBurst(0.02, 0.014, 4800);
+          }
+          if (s === 0 || s === 8) this.playTone(bass[bar], 0.45, "sine", 0.13, 0, 360);
+          if (s === 6 || s === 14) this.playTone(bass[bar] * 1.5, 0.25, "sine", 0.08, 0, 400);
+          this.step++;
+        };
+        tick();
+        this.timer = setInterval(tick, 185);
+      } else if (st.id === "arcade") {
+        // Bouncy retro 8-bit highway chiptune!
+        const lead = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99,
+                      523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33];
+        const bass = [130.81, 130.81, 196.00, 196.00, 146.83, 146.83, 196.00, 196.00,
+                      174.61, 174.61, 164.81, 164.81, 196.00, 196.00, 130.81, 196.00];
+        const tick = () => {
+          const i = this.step % 16;
+          this.playTone(lead[i], 0.14, "square", 0.028, 0, 2600);
+          this.playTone(bass[i], 0.16, "triangle", 0.095, 0, 700);
+          if (i % 4 === 0) this.playKick(0.13);
+          if (i % 4 === 2) this.playNoiseBurst(0.035, 0.024, 3800);
+          this.step++;
+        };
+        tick();
+        this.timer = setInterval(tick, 165);
       }
     }
   };
@@ -2922,6 +3092,7 @@
       if (e) { e.preventDefault(); e.stopPropagation(); }
       try { AudioFX.unlock(); } catch (_) {}
       const isOpen = rightDrawerEl.classList.toggle("open");
+      if (isOpen && typeof renderDailyAndStickers === "function") { try { renderDailyAndStickers(); } catch (_) {} }
       mobileMenuBtn.textContent = isOpen ? "✕" : "☰";
       mobileMenuBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
     };
@@ -4730,7 +4901,8 @@
 
   function pickSafeSpawn(isTruck, preferFast = false) {
     // Lane rules: trucks NEVER use inner fast lane (0)
-    const allowedLanes = isTruck ? [2, 1, 2] : (preferFast ? [0, 0, 1] : [0, 1, 2]);
+    const wzActive = (typeof evState !== "undefined" && evState.activeId === "workzone");
+    const allowedLanes = wzActive ? (isTruck ? [1] : (preferFast ? [0] : [0, 1])) : (isTruck ? [2, 1, 2] : (preferFast ? [0, 0, 1] : [0, 1, 2]));
     for (let attempt = 0; attempt < 24; attempt++) {
       const lane = allowedLanes[Math.floor(Math.random() * allowedLanes.length)];
       const z = -215 - Math.random() * 90;
@@ -4738,7 +4910,7 @@
       if (clear) return { lane, z };
     }
     // Fallback furthest back in outer/middle lane
-    const lane = isTruck ? 2 : 1;
+    const lane = (!wzActive && isTruck) ? 2 : 1;
     let minZ = -240;
     aiCars.forEach((o) => { if (o.lane === lane && o.z < minZ) minZ = o.z; });
     return { lane, z: minZ - 34 };
@@ -5271,6 +5443,8 @@
       AudioFX.unlock();
       foodMenuOpen = !foodMenuOpen;
       updateFoodToggleUI();
+    });
+  }
 
   // ===================== ROAD-TRIP PASSPORT & PERSISTENT PROGRESS =====================
   const PP_KEY = "FREEWAY1_PASSPORT_V1";
@@ -5298,12 +5472,16 @@
             unlockedKms: Array.isArray(p.unlockedKms) ? p.unlockedKms : [],
             streakDays: Math.max(1, Number(p.streakDays) || 1),
             lastDay: typeof p.lastDay === "string" ? p.lastDay : "",
-            eatsCount: Number(p.eatsCount) || 0
+            eatsCount: Number(p.eatsCount) || 0,
+            stickers: Array.isArray(p.stickers) ? p.stickers : [],
+            daily: (p.daily && typeof p.daily === "object") ? p.daily : null,
+            fineCount: Math.max(0, Number(p.fineCount) || 0),
+            fineTotal: Math.max(0, Number(p.fineTotal) || 0)
           };
         }
       }
     } catch (_) {}
-    return { totalKm: 0, visitedSAs: [], unlockedKms: [], streakDays: 1, lastDay: "", eatsCount: 0 };
+    return { totalKm: 0, visitedSAs: [], unlockedKms: [], streakDays: 1, lastDay: "", eatsCount: 0, stickers: [], daily: null, fineCount: 0, fineTotal: 0 };
   }
   const passport = loadPassport();
   // Update daily check-in streak
@@ -5357,8 +5535,6 @@
   });
   savePassport();
   renderPassportUI();
-    });
-  }
   updateFoodToggleUI();
 
   // ===================== MASTER ZEN TOGGLE & FREE-MODE PEDALS (MULTI-TOUCH) =====================
@@ -5479,6 +5655,7 @@
   }
 
   function openServiceArea(sa) {
+    if (typeof evState !== "undefined") { evState.activeId = null; evState.cooldown = 10; if (typeof camEventGroup !== "undefined") camEventGroup.visible = false; if (typeof wzEventGroup !== "undefined") wzEventGroup.visible = false; if (typeof eventRainLines !== "undefined") eventRainLines.visible = false; if (typeof clearTruckPair === "function") clearTruckPair(); }
     if (rightDrawerEl && rightDrawerEl.classList.contains("open")) { rightDrawerEl.classList.remove("open"); if (mobileMenuBtn) mobileMenuBtn.textContent = "☰"; }
     if (typeof unlockLocalFood === 'function') unlockLocalFood(sa.km);
     if (typeof passport !== 'undefined') {
@@ -6700,6 +6877,7 @@
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     step(dt);
+    if (typeof updateRoadEvents === "function") updateRoadEvents(dt);
     renderer.render(scene, camera);
   }
 
@@ -6732,6 +6910,8 @@
   function ensurePassportExtras() {
     if (typeof passport === "undefined" || !passport) return;
     if (!Array.isArray(passport.stickers)) passport.stickers = [];
+    if (typeof passport.fineCount !== "number") passport.fineCount = 0;
+    if (typeof passport.fineTotal !== "number") passport.fineTotal = 0;
     syncPassportDaily();
   }
   function syncPassportDaily() {
@@ -6763,6 +6943,8 @@
     if (doneEl) doneEl.textContent = `${doneCount}/3`;
     const stEl = document.getElementById("pp-stickers");
     if (stEl) stEl.textContent = `🎁 限定貼紙：${passport.stickers.length}/${SA_STICKERS.length}`;
+    const fEl = document.getElementById("pp-fines");
+    if (fEl) fEl.textContent = `🧾 罰單：${passport.fineCount || 0} 張（$${(passport.fineTotal || 0).toLocaleString()}）`;
   }
   // Hook renderPassportUI so daily & stickers always stay synced
   if (typeof renderPassportUI === "function") {
@@ -6806,8 +6988,8 @@
     }
     if (changed) {
       try { savePassport(); } catch (_) {}
-      renderDailyAndStickers();
     }
+    try { renderDailyAndStickers(); } catch (_) {}
   }, 1500);
 
   // Sticker Gacha & Postcard bindings
@@ -6936,57 +7118,340 @@
     }
   });
 
-  // Periodic lightweight Random Freeway Events (every ~35-50s during active driving)
-  const ROAD_EVENTS = [
-    {
-      id: "camera",
-      msg: "📷 前方測速照相（速限 110）",
-      run() {
-        setTimeout(() => {
-          if (typeof state === "undefined" || !state.started || state.atServiceArea || state.gameOver) return;
-          if (state.speedKmh <= 118) {
-            state.mood = Math.min(100, (state.mood || 80) + 8);
-            if (typeof showToast === "function") showToast("✅ 安全通過測速照相！心情 +8");
-          } else {
-            if (typeof showToast === "function") showToast("📸 閃了一下！提醒你放慢一點～");
-          }
-        }, 4200);
+  // ===================== REAL 3D VISIBLE FREEWAY EVENTS ENGINE =====================
+  const roadEventRoot = new THREE.Group();
+  scene.add(roadEventRoot);
+
+  // 1) 3D Speed Camera Pole (right shoulder x = +6.35)
+  const camEventGroup = new THREE.Group();
+  camEventGroup.visible = false;
+  (function buildSpeedCam3D() {
+    const pole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.13, 4.4, 8),
+      new THREE.MeshLambertMaterial({ color: 0x475569 })
+    );
+    pole.position.set(0, 2.2, 0);
+    camEventGroup.add(pole);
+
+    const box = new THREE.Mesh(
+      new THREE.BoxGeometry(0.85, 1.05, 0.72),
+      new THREE.MeshLambertMaterial({ color: 0xfacc15 })
+    );
+    box.position.set(0, 4.15, 0);
+    camEventGroup.add(box);
+
+    const stripe = new THREE.Mesh(
+      new THREE.BoxGeometry(0.88, 0.24, 0.75),
+      new THREE.MeshLambertMaterial({ color: 0x111827 })
+    );
+    stripe.position.set(0, 3.72, 0);
+    camEventGroup.add(stripe);
+
+    const lens = new THREE.Mesh(
+      new THREE.CircleGeometry(0.22, 16),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    lens.position.set(0, 4.2, 0.37);
+    camEventGroup.add(lens);
+
+    // Sign plate: "測速 110"
+    const scv = document.createElement("canvas");
+    scv.width = 256; scv.height = 128;
+    const sctx = scv.getContext("2d");
+    sctx.fillStyle = "#065f46"; sctx.fillRect(0, 0, 256, 128);
+    sctx.strokeStyle = "#ffffff"; sctx.lineWidth = 8; sctx.strokeRect(8, 8, 240, 112);
+    sctx.fillStyle = "#ffffff"; sctx.font = "bold 46px sans-serif"; sctx.textAlign = "center";
+    sctx.fillText("📷 測速 110", 128, 78);
+    const sTex = new THREE.CanvasTexture(scv);
+    const sign = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.6, 1.3),
+      new THREE.MeshBasicMaterial({ map: sTex, side: THREE.DoubleSide })
+    );
+    sign.position.set(-1.1, 3.1, 0);
+    camEventGroup.add(sign);
+  })();
+  roadEventRoot.add(camEventGroup);
+
+  // 2) 3D Construction Zone (cones + glowing amber barricade boards on slow lane x = +3.9)
+  const wzEventGroup = new THREE.Group();
+  wzEventGroup.visible = false;
+  (function buildWorkZone3D() {
+    const coneMat = new THREE.MeshLambertMaterial({ color: 0xf97316 });
+    const bandMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+    for (let i = 0; i < 8; i++) {
+      const zOff = -i * 6.5;
+      const xOff = i < 3 ? (2.2 - i * 0.55) : 0.4;
+      const cg = new THREE.Group();
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.92, 10), coneMat);
+      cone.position.y = 0.46;
+      cg.add(cone);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.16, 10), bandMat);
+      band.position.y = 0.52;
+      cg.add(band);
+      cg.position.set(xOff, 0, zOff);
+      wzEventGroup.add(cg);
+    }
+    // Glowing amber chevron sign board
+    const bcv = document.createElement("canvas");
+    bcv.width = 256; bcv.height = 128;
+    const bctx = bcv.getContext("2d");
+    bctx.fillStyle = "#111827"; bctx.fillRect(0, 0, 256, 128);
+    bctx.strokeStyle = "#f59e0b"; bctx.lineWidth = 10; bctx.strokeRect(6, 6, 244, 116);
+    bctx.fillStyle = "#fbbf24"; bctx.font = "bold 54px sans-serif"; bctx.textAlign = "center";
+    bctx.fillText("⬅ 施工", 128, 82);
+    const bTex = new THREE.CanvasTexture(bcv);
+    [0, -24].forEach((bz) => {
+      const board = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 1.3),
+        new THREE.MeshBasicMaterial({ map: bTex, side: THREE.DoubleSide })
+      );
+      board.position.set(0.3, 1.75, bz);
+      wzEventGroup.add(board);
+    });
+  })();
+  roadEventRoot.add(wzEventGroup);
+
+  // 3) 3D Rain Streak System for Sudden Afternoon Shower
+  const RAIN_COUNT = 260;
+  const rainGeo = new THREE.BufferGeometry();
+  const rainPos = new Float32Array(RAIN_COUNT * 6);
+  for (let i = 0; i < RAIN_COUNT; i++) {
+    const rx = (Math.random() - 0.5) * 26;
+    const ry = Math.random() * 14 + 0.5;
+    const rz = -Math.random() * 48 - 2;
+    const idx = i * 6;
+    rainPos[idx] = rx; rainPos[idx+1] = ry; rainPos[idx+2] = rz;
+    rainPos[idx+3] = rx - 0.14; rainPos[idx+4] = ry - 1.15; rainPos[idx+5] = rz;
+  }
+  rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPos, 3));
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.62 });
+  const eventRainLines = new THREE.LineSegments(rainGeo, rainMat);
+  eventRainLines.visible = false;
+  scene.add(eventRainLines);
+
+  // Active event state
+  const evState = {
+    cooldown: 11,            // first visible event arrives quickly (~11s after start!)
+    deck: [],
+    activeId: null,
+    camZ: -150,
+    camJudged: false,
+    wzZ: -165,
+    rainTimer: 0,
+    truckTimer: 0,
+    pairMeshes: []
+  };
+
+  function nextDeckEvent() {
+    if (!evState.deck.length) {
+      evState.deck = ["camera", "workzone", "shower", "trucks"];
+      for (let i = evState.deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [evState.deck[i], evState.deck[j]] = [evState.deck[j], evState.deck[i]];
       }
-    },
-    {
-      id: "workzone",
-      msg: "🚧 右側施工縮減，請留意慢車道",
-      run() {
-        if (typeof state !== "undefined" && state.fsdOn && state.targetLane === 2 && !state.exitingToSA) {
-          state.targetLane = 1;
+    }
+    return evState.deck.pop();
+  }
+
+  function clearTruckPair() {
+    evState.pairMeshes.forEach((o) => {
+      const idx = aiCars.indexOf(o);
+      if (idx !== -1) aiCars.splice(idx, 1);
+      try { scene.remove(o.mesh); } catch (_) {}
+    });
+    evState.pairMeshes = [];
+  }
+
+  function triggerRoadEvent(id) {
+    evState.activeId = id;
+    if (id === "camera") {
+      evState.camZ = -155;
+      evState.camJudged = false;
+      camEventGroup.position.set(6.35, 0, evState.camZ);
+      camEventGroup.visible = true;
+      window._activeRoadTicker = "📷 前方測速照相（速限 110）";
+      window._activeRoadTickerUntil = Date.now() + 9000;
+      if (typeof showToast === "function") showToast("📷 前方測速照相（速限 110）", "warn", 4.2);
+    } else if (id === "workzone") {
+      evState.wzZ = -165;
+      wzEventGroup.position.set(LANE_X[2], 0, evState.wzZ);
+      wzEventGroup.visible = true;
+      window._activeRoadTicker = "🚧 右側施工縮減 · 慢車道封閉";
+      window._activeRoadTickerUntil = Date.now() + 10000;
+      if (typeof showToast === "function") showToast("🚧 前方慢車道施工縮減，請往中線靠！", "warn", 4.5);
+    } else if (id === "shower") {
+      evState.rainTimer = 15;
+      eventRainLines.visible = true;
+      if (scene.fog) scene.fog.density = 0.0115;
+      window._activeRoadTicker = "🌧️ 突發午後陣雨 · 已開啟雨刷提醒";
+      window._activeRoadTickerUntil = Date.now() + 14000;
+      if (typeof showToast === "function") showToast("🌧️ 突發午後陣雨，視線變差請保持車距！", "info", 4.5);
+    } else if (id === "trucks") {
+      clearTruckPair();
+      evState.truckTimer = 18;
+      const t1 = createAiCar(true);
+      const t2 = createAiCar(true);
+      t1.position.set(LANE_X[1], 0, -108);
+      t2.position.set(LANE_X[2], 0, -104);
+      scene.add(t1); scene.add(t2);
+      const o1 = { mesh: t1, lane: 1, x: LANE_X[1], z: -108, speedKmh: 86, targetSpeedKmh: 86, isTruck: true, isEventTruck: true, flashCooldown: 0 };
+      const o2 = { mesh: t2, lane: 2, x: LANE_X[2], z: -104, speedKmh: 84, targetSpeedKmh: 84, isTruck: true, isEventTruck: true, flashCooldown: 0 };
+      aiCars.push(o1, o2);
+      evState.pairMeshes = [o1, o2];
+      window._activeRoadTicker = "🚛 前方雙大車並排 · 可從內車道超車";
+      window._activeRoadTickerUntil = Date.now() + 11000;
+      if (typeof showToast === "function") showToast("🚛 前方雙大車並排！請從內車道安全超車", "warn", 4.5);
+    }
+  }
+
+  function updateRoadEvents(dt) {
+    if (typeof state === "undefined" || !state.started || state.atServiceArea || state.gameOver || state.exitingToSA) return;
+    const egoMs = (state.speedKmh || 0) / 3.6;
+
+    // Cooldown countdown when idle
+    if (!evState.activeId) {
+      evState.cooldown -= dt;
+      if (evState.cooldown <= 0) {
+        triggerRoadEvent(nextDeckEvent());
+      }
+      return;
+    }
+
+    if (evState.activeId === "camera") {
+      evState.camZ += egoMs * dt;
+      camEventGroup.position.set(6.35, 0, evState.camZ);
+      if (!evState.camJudged && evState.camZ >= -5) {
+        evState.camJudged = true;
+        const over = Math.round(state.speedKmh) - 110;
+        if (over <= 10) {
+          // 速限 110 + 10 公里內寬容區間
+          state.mood = Math.min(100, (state.mood || 80) + 8);
+          if (typeof showToast === "function") showToast(`✅ 安全通過測速照相（${Math.round(state.speedKmh)} km/h）！心情 +8`, "cozy", 3.5);
+        } else {
+          const ff = document.getElementById("front-flash-overlay");
+          if (ff) {
+            ff.style.opacity = "0.95";
+            setTimeout(() => { ff.style.opacity = "0"; }, 280);
+          }
+          // 依台灣《道路交通管理處罰條例》第33條 / 第43條國道小型車期限內裁罰標準
+          let fineAmt = 3000;
+          let tag = "國道超速";
+          let moodDrop = 12;
+          let extra = "";
+          if (over > 80) {
+            fineAmt = 36000; tag = "嚴重超速(逾80)"; moodDrop = 35; extra = " · 扣牌6個月+道安講習";
+          } else if (over > 60) {
+            fineAmt = 16000; tag = "嚴重超速(逾60)"; moodDrop = 28; extra = " · 扣牌6個月+道安講習";
+          } else if (over > 40) {
+            fineAmt = 12000; tag = "嚴重超速(逾40)"; moodDrop = 24; extra = " · 扣牌6個月+道安講習";
+          } else if (over > 20) {
+            fineAmt = 3500; tag = "超速(逾20~40)"; moodDrop = 16;
+          } else {
+            fineAmt = 3000; tag = "超速(逾10~20)"; moodDrop = 12;
+          }
+          state.mood = Math.max(0, (state.mood || 80) - moodDrop);
+          if (typeof ensurePassportExtras === "function") ensurePassportExtras();
+          passport.fineCount = (Number(passport.fineCount) || 0) + 1;
+          passport.fineTotal = (Number(passport.fineTotal) || 0) + fineAmt;
+          try { savePassport(); } catch (_) {}
+          const _fElNow = document.getElementById("pp-fines");
+          if (_fElNow) {
+            _fElNow.textContent = `🧾 罰單：${passport.fineCount} 張（$${passport.fineTotal.toLocaleString()}）`;
+          }
+          if (typeof renderDailyAndStickers === "function") {
+            try { renderDailyAndStickers(); } catch (_) {}
+          }
+          const totalTickets = (typeof passport !== "undefined" && passport) ? passport.fineCount : 1;
+          window._activeRoadTicker = `📸 ${tag} · 罰鍰 $${fineAmt.toLocaleString()}${extra}`;
+          window._activeRoadTickerUntil = Date.now() + 9500;
+          const _tkPop = document.getElementById("ticket-popup");
+          if (_tkPop) {
+            _tkPop.innerHTML = `<div class="tk-head">🧾 國道電子舉發通知單（第 ${totalTickets} 張）</div><div>${tag} · 測得 <b>${Math.round(state.speedKmh)} km/h</b>${extra}</div><div class="tk-amt">罰鍰 NT$ ${fineAmt.toLocaleString()}</div>`;
+            _tkPop.classList.add("show");
+            clearTimeout(window._ticketPopTimer);
+            window._ticketPopTimer = setTimeout(() => { _tkPop.classList.remove("show"); }, 4600);
+          }
+          if (typeof showToast === "function") {
+            showToast(`📸 ${tag}被拍（${Math.round(state.speedKmh)} km/h）！NT$${fineAmt.toLocaleString()}${extra}（累計 ${totalTickets} 張）· 心情 -${moodDrop}`, "warn", 5.0);
+          }
         }
       }
-    },
-    {
-      id: "shower",
-      msg: "🌧️ 突發午後陣雨，請保持車距",
-      run() {}
-    },
-    {
-      id: "trucks",
-      msg: "🚛 前方大車並排，留意超車安全",
-      run() {}
-    }
-  ];
-  function scheduleNextRoadEvent() {
-    const delay = 35000 + Math.random() * 15000;
-    setTimeout(() => {
-      if (typeof state !== "undefined" && state.started && !state.atServiceArea && !state.gameOver && !state.exitingToSA) {
-        const ev = ROAD_EVENTS[Math.floor(Math.random() * ROAD_EVENTS.length)];
-        window._activeRoadTicker = ev.msg;
-        window._activeRoadTickerUntil = Date.now() + 9000;
-        if (typeof showToast === "function") showToast(ev.msg);
-        try { ev.run(); } catch (_) {}
+      if (evState.camZ > 22) {
+        camEventGroup.visible = false;
+        evState.activeId = null;
+        evState.cooldown = 16 + Math.random() * 8;
       }
-      scheduleNextRoadEvent();
-    }, delay);
+    } else if (evState.activeId === "workzone") {
+      evState.wzZ += egoMs * dt;
+      wzEventGroup.position.set(LANE_X[2], 0, evState.wzZ);
+      // Gently steer player AD out of the closed slow lane when approaching cones
+      if (state.fsdOn && evState.wzZ > -115 && evState.wzZ < 24 && state.targetLane === 2) {
+        state.targetLane = 1;
+      }
+      // Make ALL AI traffic cars in the slow lane (lane 2) merge cleanly into middle lane (lane 1) BEFORE the cones!
+      if (Array.isArray(aiCars)) {
+        const earlyFront = evState.wzZ + 48;
+        const earlyBack  = evState.wzZ - 95;
+        const strictFront = evState.wzZ + 16;
+        const strictBack  = evState.wzZ - 58;
+        for (let i = 0; i < aiCars.length; i++) {
+          const c = aiCars[i];
+          if (c.lane !== 2 && c.x <= LANE_X[1] + 1.1) continue;
+          if (c.z >= earlyBack && c.z <= earlyFront) {
+            c.lane = 1;
+            c.clearingRight = false;
+            c.targetSpeedKmh = Math.max(82, Math.min(c.targetSpeedKmh || 96, 98));
+            // Give an extra assertive lateral glide when close to the physical cone zone so NO car clips through!
+            if (c.z >= strictBack && c.z <= strictFront && c.x > LANE_X[1] + 0.15) {
+              c.x = Math.max(LANE_X[1], c.x - 9.5 * dt);
+              c.mesh.position.x = c.x;
+            }
+          }
+        }
+      }
+      if (evState.wzZ > 62) {
+        wzEventGroup.visible = false;
+        evState.activeId = null;
+        evState.cooldown = 16 + Math.random() * 8;
+      }
+    } else if (evState.activeId === "shower") {
+      evState.rainTimer -= dt;
+      const arr = eventRainLines.geometry.attributes.position.array;
+      for (let i = 0; i < RAIN_COUNT; i++) {
+        const idx = i * 6;
+        arr[idx+1] -= 28 * dt;
+        arr[idx+4] -= 28 * dt;
+        arr[idx+2] += egoMs * 0.65 * dt;
+        arr[idx+5] += egoMs * 0.65 * dt;
+        if (arr[idx+1] < -0.5 || arr[idx+2] > 2) {
+          const rx = (Math.random() - 0.5) * 26;
+          const ry = 11 + Math.random() * 5;
+          const rz = -Math.random() * 48 - 3;
+          arr[idx] = rx; arr[idx+1] = ry; arr[idx+2] = rz;
+          arr[idx+3] = rx - 0.14; arr[idx+4] = ry - 1.15; arr[idx+5] = rz;
+        }
+      }
+      eventRainLines.geometry.attributes.position.needsUpdate = true;
+      if (evState.rainTimer <= 0) {
+        eventRainLines.visible = false;
+        try { applyTimeOfDay(); } catch (_) {}
+        evState.activeId = null;
+        evState.cooldown = 16 + Math.random() * 8;
+      }
+    } else if (evState.activeId === "trucks") {
+      evState.truckTimer -= dt;
+      let anyVisible = false;
+      evState.pairMeshes.forEach((o) => {
+        o.targetSpeedKmh = o.lane === 1 ? 86 : 84;
+        if (o.z > -200 && o.z < 34) anyVisible = true;
+      });
+      if (evState.truckTimer <= 0 || !anyVisible) {
+        clearTruckPair();
+        evState.activeId = null;
+        evState.cooldown = 16 + Math.random() * 8;
+      }
+    }
   }
-  scheduleNextRoadEvent();
   renderDailyAndStickers();
 
 })();
